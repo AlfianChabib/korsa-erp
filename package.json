@@ -1,5 +1,5 @@
 {
-  "name": "erp",
+  "name": "korsa-erp",
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -8,7 +8,18 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "bun check"
+    "dev:web": "bun --cwd apps/web run dev",
+    "build:web": "bun --cwd apps/web run build",
+    "preview:web": "bun --cwd apps/web run preview",
+    "start:web": "bun --cwd apps/web .output/server/index.mjs",
+    "generate-routes:web": "bun --cwd apps/web run generate-routes",
+    "lint:web": "bun --cwd apps/web run lint",
+    "fmt:web": "bun --cwd apps/web run format --write",
+    "check:web": "bun --cwd apps/web run check",
+    "codegen": "bun --cwd packages/api-client run codegen",
+    "typecheck:web": "bun check -p apps/web",
+    "typecheck:sdk": "bun check -p packages/api-client",
+    "typecheck": "bun run typecheck:web && bun run typecheck:sdk"
   },
   "devDependencies": {
     "@types/bun": "latest"

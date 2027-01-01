@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+vars:
+  API_DIR: apps/api
+  API_BIN: tmp/main{{exeExt}}
+  WEB_DIR: apps/web
+
+tasks:
+  default:
+    desc: Show available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  dev:
+    desc: Run Go API and TanStack Start frontend concurrently
+    deps:
+      - dev:api
+      - dev:web
+
+  dev:api:
+    desc: Run Go backend with hot reload (air)
+    dir: "{{.API_DIR}}"
+    preconditions:
+      - sh: command -v air
+        msg: "air is not installed. Install it with: go install github.com/air-verse/air@latest"
+    cmds:
+      - air
+
+  dev:web:
+    desc: Run TanStack Start frontend dev server (port 3000)
+    cmds:
+      - bun run dev:web
+
+  run:api:
+    desc: Run Go backend without hot reload
+    dir: "{{.API_DIR}}"
+    cmds:
+      - go run ./cmd/api
+
+  run:web:
+    desc: Run built TanStack Start production server (.output/server/index.mjs)
+    cmds:
+      - bun run start:web
+
+  preview:web:
+    desc: Preview built TanStack Start app with Vite preview
+    cmds:
+      - bun run preview:web
+
+  build:
+    desc: Build Go backend and TanStack Start frontend
+    deps:
+      - build:api
+      - build:web
+
+  build:api:
+    desc: Build Go backend binary
+    dir: "{{.API_DIR}}"
+    sources:
+      - go.mod
+      - go.sum
+      - cmd/**/*.go
+      - internal/**/*.go
+    generates:
+      - "{{.API_BIN}}"
+    cmds:
+      - go build -o ./{{.API_BIN}} ./cmd/api
+
+  build:web:
+    desc: Build TanStack Start frontend for production
+    cmds:
+      - bun run build:web
+
+  generate-routes:web:
+    desc: Generate TanStack Router route tree (vite build)
+    cmds:
+      - bun run generate-routes:web
+
+  test:api:
+    desc: Run Go backend unit and integration tests
+    dir: "{{.API_DIR}}"
+    cmds:
+      - go test ./...
+
+  vet:api:
+    desc: Run go vet on Go backend
+    dir: "{{.API_DIR}}"
+    cmds:
+      - go vet ./...
+
+  fmt:api:
+    desc: Format Go code in apps/api
+    dir: "{{.API_DIR}}"
+    cmds:
+      - gofmt -w .
+
+  fmt:web:
+    desc: Format apps/web with Biome
+    cmds:
+      - bun run fmt:web
+
+  fmt:
+    desc: Format Go backend and TypeScript frontend code
+    deps:
+      - fmt:api
+      - fmt:web
+
+  lint:web:
+    desc: Lint apps/web with Biome
+    cmds:
+      - bun run lint:web
+
+  tidy:api:
+    desc: Tidy go.mod and go.sum
+    dir: "{{.API_DIR}}"
+    cmds:
+      - go mod tidy
+
+  openapi:export:
+    desc: Export OpenAPI 3.1 contract from Go API to contracts/openapi.yaml
+    dir: "{{.API_DIR}}"
+    cmds:
+      - mkdir -p ../../contracts
+      - go run ./cmd/api openapi > ../../contracts/openapi.yaml
+
+  sdk:codegen:
+    desc: Regenerate TypeScript API client SDK from contracts/openapi.yaml
+    deps:
+      - openapi:export
+    cmds:
+      - bun run codegen
+
+  typecheck:web:
+    desc: Run TypeScript type check on apps/web
+    cmds:
+      - bun run typecheck:web
+
+  typecheck:sdk:
+    desc: Run TypeScript type check on packages/api-client
+    cmds:
+      - bun run typecheck:sdk
+
+  typecheck:
+    desc: Run TypeScript type check across JS/TS workspaces
+    cmds:
+      - bun run typecheck
+
+  check:api:
+    desc: Run Go backend checks (vet and test)
+    cmds:
+      - task: vet:api
+      - task: test:api
+
+  check:web:
+    desc: Run Biome checks and TypeScript type check on apps/web
+    cmds:
+      - bun run check:web
+      - task: typecheck:web
+
+  check:
+    desc: Run all checks (Go, web Biome, and TypeScript)
+    deps:
+      - check:api
+      - check:web
+      - typecheck:sdk
+
+  clean:
+    desc: Remove local build artifacts
+    cmds:
+      - rm -rf {{.API_DIR}}/tmp {{.WEB_DIR}}/.output {{.WEB_DIR}}/dist {{.WEB_DIR}}/.nitro
