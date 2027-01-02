@@ -1,5 +1,5 @@
 {
-  "name": "@erp/api-client",
+  "name": "@korsa-erp/api-client",
   "version": "0.1.0",
   "private": true,
   "type": "module",

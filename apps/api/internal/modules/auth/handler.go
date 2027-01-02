@@ -24,7 +24,7 @@ func (h *AuthHandler) RegisterRoutes(api huma.API) {
 		Method:      http.MethodPost,
 		Path:        "/login",
 		Summary:     "Authenticate user",
-		Description: "Validates credentials and returns a session token (in-memory demo auth without database).",
+		Description: "Auth Login",
 		Tags:        []string{"Auth"},
 		Errors: []int{
 			http.StatusUnauthorized,

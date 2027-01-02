@@ -1,0 +1,45 @@
+name: korsa-erp
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: korsa-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-korsa_erp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-korsa_erp_password}
+      POSTGRES_DB: ${DB_NAME:-korsa_erp_db}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-korsa_erp} -d ${DB_NAME:-korsa_erp_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - korsa
+
+  gotenberg:
+    image: gotenberg/gotenberg:9.9.1
+    container_name: korsa-gotenberg
+    restart: unless-stopped
+    ports:
+      - "${GOTENBERG_PORT:-3001}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:3000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - korsa
+
+volumes:
+  postgres_data:
+
+networks:
+  korsa:
+    driver: bridge

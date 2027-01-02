@@ -10,7 +10,7 @@ import type { HealthCheckData, HealthCheckError, HealthCheckResponse, LoginData,
 /**
  * Authenticate user
  *
- * Validates credentials and returns a session token (in-memory demo auth without database).
+ * Auth Login
  */
 export const loginMutation = (options?: Partial<Options<LoginData>>): UseMutationOptions<LoginResponse, AxiosError<LoginError>, Options<LoginData>> => {
     const mutationOptions: UseMutationOptions<LoginResponse, AxiosError<LoginError>, Options<LoginData>> = {

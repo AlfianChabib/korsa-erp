@@ -194,7 +194,7 @@ openapi: 3.1.0
 paths:
   /api/v1/auth/login:
     post:
-      description: Validates credentials and returns a session token (in-memory demo auth without database).
+      description: Auth Login
       operationId: login
       requestBody:
         content:

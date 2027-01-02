@@ -170,3 +170,23 @@ tasks:
     desc: Remove local build artifacts
     cmds:
       - rm -rf {{.API_DIR}}/tmp {{.WEB_DIR}}/.output {{.WEB_DIR}}/dist {{.WEB_DIR}}/.nitro
+
+  infra:up:
+    desc: Start local Docker infrastructure (PostgreSQL 18 + Gotenberg)
+    cmds:
+      - docker compose -f infra/docker-compose.yml --env-file .env up -d
+
+  infra:down:
+    desc: Stop local Docker infrastructure
+    cmds:
+      - docker compose -f infra/docker-compose.yml --env-file .env down
+
+  infra:ps:
+    desc: Show local Docker infrastructure status
+    cmds:
+      - docker compose -f infra/docker-compose.yml --env-file .env ps
+
+  infra:logs:
+    desc: Tail local Docker infrastructure logs
+    cmds:
+      - docker compose -f infra/docker-compose.yml --env-file .env logs -f

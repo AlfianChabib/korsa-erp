@@ -1,11 +1,26 @@
 # dependencies (bun install)
 node_modules
 
-# output
+# output & build artifacts (JS/TS + TanStack Start + Nitro)
 out
 dist
+dist-ssr
+.output
+.nitro
+.tanstack
+.vinxi
 *.tgz
+
+# Go build & air artifacts
 apps/api/tmp/
+apps/api/build-errors.log
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
 
 # code coverage
 coverage
@@ -13,24 +28,23 @@ coverage
 
 # logs
 logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+*.log
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # dotenv environment variable files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+!.env.example
 
 # caches
 .eslintcache
 .cache
 *.tsbuildinfo
 
-# IntelliJ based IDEs
+# IntelliJ based IDEs & local task notes
 .idea
 .tasks
 
-# Finder (MacOS) folder config
+# OS files
 .DS_Store
+Thumbs.db

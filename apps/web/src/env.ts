@@ -1,9 +1,16 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
+const isServer = typeof window === "undefined";
+
 export const env = createEnv({
+  isServer,
+
   server: {
+    API_INTERNAL_URL: z.url().optional(),
     SERVER_URL: z.url().optional(),
+    APP_ORIGIN: z.url().optional(),
+    COOKIE_SECURE: z.stringbool().optional(),
   },
 
   /**
@@ -17,23 +24,15 @@ export const env = createEnv({
   },
 
   /**
-   * What object holds the environment variables at runtime. This is usually
-   * `process.env` or `import.meta.env`.
+   * On the server (Nitro / Bun runtime), merge `process.env` over `import.meta.env`
+   * so server-only variables work in both Vite dev and production server builds
+   * without leaking them into browser bundles.
    */
-  runtimeEnv: import.meta.env,
+  runtimeEnv: isServer && typeof process !== "undefined" ? { ...import.meta.env, ...process.env } : import.meta.env,
 
   /**
-   * By default, this library will feed the environment variables directly to
-   * the Zod validator.
-   *
-   * This means that if you have an empty string for a value that is supposed
-   * to be a number (e.g. `PORT=` in a ".env" file), Zod will incorrectly flag
-   * it as a type mismatch violation. Additionally, if you have an empty string
-   * for a value that is supposed to be a string with a default value (e.g.
-   * `DOMAIN=` in an ".env" file), the default value will never be applied.
-   *
-   * In order to solve these issues, we recommend that all new projects
-   * explicitly specify this option as true.
+   * Treat empty strings (e.g. `VAR=` in a `.env` file) as undefined so optional
+   * schemas and defaults behave predictably.
    */
   emptyStringAsUndefined: true,
 });
