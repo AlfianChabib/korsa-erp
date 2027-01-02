@@ -9,6 +9,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humagin"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type HealthOutput struct {
@@ -19,7 +20,7 @@ type HealthOutput struct {
 	}
 }
 
-func NewRouter(cfg *config.Config) (*gin.Engine, huma.API) {
+func NewRouter(cfg *config.Config, db *gorm.DB) (*gin.Engine, huma.API) {
 	if cfg.App.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}

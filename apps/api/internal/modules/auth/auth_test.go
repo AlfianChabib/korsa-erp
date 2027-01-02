@@ -5,14 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"korsa-erp/apps/api/internal/modules/auth"
+	"korsa-erp/apps/api/internal/platform/config"
+	"korsa-erp/apps/api/internal/server"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"korsa-erp/apps/api/internal/modules/auth"
-	"korsa-erp/apps/api/internal/platform/config"
-	"korsa-erp/apps/api/internal/server"
 )
 
 func TestAuthServiceLogin(t *testing.T) {
@@ -67,7 +66,7 @@ func TestLoginEndpoint(t *testing.T) {
 			BaseUrl: "http://localhost:8080",
 		},
 	}
-	router, _ := server.NewRouter(cfg)
+	router, _ := server.NewRouter(cfg, nil)
 
 	cases := []struct {
 		name            string

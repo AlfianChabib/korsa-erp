@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"korsa-erp/apps/api/internal/platform/config"
+	"korsa-erp/apps/api/internal/platform/database"
 	"korsa-erp/apps/api/internal/server"
 	"log"
 	"net/http"
@@ -25,11 +26,7 @@ func main() {
 	isOpenAPICmd := len(os.Args) > 1 && os.Args[1] == "openapi"
 	if isOpenAPICmd {
 		gin.SetMode(gin.ReleaseMode)
-	}
-
-	router, api := server.NewRouter(cfg)
-
-	if isOpenAPICmd {
+		_, api := server.NewRouter(cfg, nil)
 		spec, err := api.OpenAPI().YAML()
 		if err != nil {
 			log.Fatalf("export openapi: %v", err)
@@ -37,6 +34,16 @@ func main() {
 		fmt.Print(string(spec))
 		return
 	}
+
+	db, err := database.InitDB(cfg)
+	if err != nil {
+		log.Fatalf("connect to database: %v", err)
+	}
+	if sqlDB, err := db.DB(); err == nil {
+		defer sqlDB.Close()
+	}
+
+	router, _ := server.NewRouter(cfg, db)
 
 	srv := &http.Server{
 		Addr:    ":" + cfg.App.Port,
